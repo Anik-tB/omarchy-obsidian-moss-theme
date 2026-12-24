@@ -1,0 +1,115 @@
+{
+  "bar": {
+    "background": "none",
+    "id": "anik.caelestia",
+    "layout": {
+      "center": [
+        {
+          "format": "dddd h:mm AP",
+          "formatAlt": "dddd d MMMM yyyy",
+          "id": "anik.clock",
+          "verticalFormat": "HH\n\u2014\nmm"
+        }
+      ],
+      "centerBegin": [
+        {
+          "id": "omarchy.media"
+        },
+        {
+          "id": "anik.resources"
+        }
+      ],
+      "centerEnd": [
+        {
+          "id": "anik.indicators"
+        },
+        {
+          "id": "anik.weather"
+        },
+        {
+          "id": "anik.power",
+          "showPercentage": true
+        },
+        {
+          "id": "anik.system-update"
+        }
+      ],
+      "left": [
+        {
+          "id": "anik.menu"
+        },
+        {
+          "id": "anik.workspaces"
+        }
+      ],
+      "right": [
+        {
+          "id": "anik.tray"
+        },
+        {
+          "id": "anik.keyboard-layout"
+        },
+        {
+          "id": "anik.agents"
+        },
+        {
+          "id": "anik.audio"
+        },
+        {
+          "id": "anik.microphone"
+        },
+        {
+          "id": "anik.network"
+        },
+        {
+          "id": "anik.bluetooth"
+        },
+        {
+          "id": "anik.monitor"
+        },
+        {
+          "id": "anik.bell"
+        },
+        {
+          "id": "anik.shutdown"
+        }
+      ],
+      "tray": []
+    },
+    "position": "top"
+  },
+  "plugins": [
+    {
+      "id": "anik.notifications"
+    },
+    {
+      "id": "anik.osd"
+    },
+    {
+      "id": "omarchy.menu"
+    },
+    {
+      "id": "anik.recbar"
+    },
+    {
+      "id": "anik.dock"
+    },
+    {
+      "id": "anik.battery"
+    }
+  ],
+  "disabledPlugins": [
+    "omarchy.notifications",
+    "omarchy.osd",
+    "omarchy.dock",
+    "omarchy.menu",
+    "omarchy.battery"
+  ],
+  "cloneSourceRestores": [
+    "anik.notifications",
+    "anik.osd",
+    "anik.dock",
+    "anik.menu",
+    "anik.battery"
+  ]
+}

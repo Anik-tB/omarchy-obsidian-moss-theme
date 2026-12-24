@@ -1,0 +1,57 @@
+# Obsidian Moss, Sage Cream & Smoked Mineral Ash.
+# Deep charcoal-forest base (#040704), sage-cream foreground (#d3d7b5), aesthetic mineral ash accents (#9ea49b).
+mode = "dark"
+
+accent = "#9ea49b"
+selection = "#1d201d"
+selection_background = "#1d201d"
+selection_foreground = "#dee1c8"
+muted = "#585d58"
+
+background = "#040704"
+dark_background = "#020402"
+darker_background = "#000200"
+lighter_background = "#1d201d"
+
+foreground = "#d3d7b5"
+dark_foreground = "#585d58"
+light_foreground = "#dee1c8"
+bright_foreground = "#dee1c8"
+
+hyprland_active_border = "rgba(dee1c8ff) rgba(9ea49bee) rgba(767c74ee) 45deg"
+hyprland_inactive_border = "rgba(1d201daa)"
+
+red = "#ee585d"
+yellow = "#d3dd2c"
+orange = "#ee585d"
+green = "#747f11"
+cyan = "#7d7a56"
+blue = "#9ea49b"
+magenta = "#82887f"
+brown = "#7d7a56"
+
+bright_red = "#ff676a"
+bright_yellow = "#d9ec04"
+bright_green = "#8fa20a"
+bright_cyan = "#89974a"
+bright_blue = "#b8beb5"
+bright_magenta = "#cdd2ca"
+
+# The same palette by terminal number, for tools that read these names.
+cursor = "#dee1c8"
+color0 = "#040704"
+color1 = "#ee585d"
+color2 = "#747f11"
+color3 = "#d3dd2c"
+color4 = "#9ea49b"
+color5 = "#82887f"
+color6 = "#7d7a56"
+color7 = "#d3d7b5"
+color8 = "#585d58"
+color9 = "#ff676a"
+color10 = "#8fa20a"
+color11 = "#d9ec04"
+color12 = "#b8beb5"
+color13 = "#cdd2ca"
+color14 = "#89974a"
+color15 = "#dee1c8"
