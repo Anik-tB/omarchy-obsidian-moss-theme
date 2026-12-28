@@ -7,14 +7,14 @@ hl.config({
         shadow = { enabled = false },
         blur = {
             enabled = true,
-            size = 9,
-            passes = 3,
+            size = 5,
+            passes = 2,
             new_optimizations = true,
             xray = false,
-            contrast = 1.02,
-            brightness = 0.64, -- holds white windows back so light text stays readable
-            noise = 0.015,
-            vibrancy = 0.54,
+            contrast = 1.0,
+            brightness = 0.86, -- keep equal to dim in anik.caelestia/LiquidPane.qml
+            noise = 0.004,
+            vibrancy = 0.35,
             vibrancy_darkness = 0.25,
             popups = true,
         },
@@ -157,10 +157,10 @@ hl.animation({
 -- never behind normal application windows.
 o.window(".*", { no_blur = true })
 hl.layer_rule({ match = { namespace = "omarchy-bar" }, blur = true, ignore_alpha = 0.3 })
-hl.layer_rule({ match = { namespace = "omarchy-notifications" }, blur = true, ignore_alpha = 0.2 })
+hl.layer_rule({ match = { namespace = "omarchy-notifications" }, blur = true, ignore_alpha = 0.05 })
 -- Drawers blur the live windows behind them, and animate themselves. The bar
 -- is fully transparent, so it needs no blur.
-hl.layer_rule({ match = { namespace = "^anik-caelestia-shell$" }, blur = true, ignore_alpha = 0.3, no_anim = true })
+hl.layer_rule({ match = { namespace = "^anik-caelestia-shell$" }, blur = true, ignore_alpha = 0.05, no_anim = true })
 for _, ns in ipairs({
   "omarchy-menu",
   "omarchy-clipboard",

@@ -64,6 +64,16 @@ function unescapeAllowed(text) {
   return out
 }
 
+// Anik: Claude Code and others send Markdown links. Show the label as a link,
+// or just the label when the address was cut short or can't go in an href.
+function markdownLinks(text) {
+  return String(text || "")
+    .replace(/\[([^\[\]\n]{1,200})\]\((https?:\/\/[^\s()<>"]+)\)/g, function(_, label, url) {
+      return url.indexOf("&") < 0 ? '<a href="' + url + '">' + label + '</a>' : label
+    })
+    .replace(/\[([^\[\]\n]{1,200})\]\(https?:\/\/[^\s()<>"]*$/, "$1")
+}
+
 function hostname(value) { return Security.canonicalHostname(value) }
 
 // A browser body that opens with a link to the site's own origin is the site
@@ -94,7 +104,7 @@ function linkify(escaped) {
 // The body as drawn: the permitted subset, newlines honoured, and bare URLs
 // made clickable unless the sender wrote its own links.
 function render(body) {
-  var text = decodeEntities(body)
+  var text = markdownLinks(decodeEntities(body))
   // StyledText has no <em>.
   var out = unescapeAllowed(escapeAll(text)).replace(/<(\/?)em>/gi, "<$1i>")
   if (!/<a\b/i.test(out)) out = linkify(out)
@@ -105,7 +115,7 @@ function render(body) {
 // and <3 stay literal), then undo our own escaping once without decoding the
 // sender's text again.
 function oneLine(body) {
-  var text = unescapeAllowed(escapeAll(decodeEntities(body)))
+  var text = unescapeAllowed(escapeAll(markdownLinks(decodeEntities(body))))
   return decodeOnce(text.replace(/<[^>]+>/g, " "))
     .replace(/\s+/g, " ")
     .trim()

@@ -1231,14 +1231,16 @@ Item {
     visible: prog > 0.005
     opacity: shown ? Math.min(1, prog * 5.0) : Math.min(1, prog * 2.5)
 
-    GlassPane {
+    LiquidPane {
       anchors.fill: parent
       radius: ish.curR
       tint: theme.glassShell
-      sheen: theme.glassSheenTop
-      rimTop: theme.glassSheen
-      rimMid: theme.glassBorder
-      rimBot: theme.glassBorderBot
+      smoke: theme.glassSmoke
+      rim: theme.glassLight
+      backdrop: ish.parent ? ish.parent.backdrop : null
+      backdropReady: ish.parent ? ish.parent.backdropReady : false
+      origin: Qt.vector2d(ish.x, ish.y)
+      screenSize: ish.parent ? Qt.vector2d(ish.parent.width, ish.parent.height) : Qt.vector2d(1920, 1080)
     }
 
     Item {
@@ -1299,7 +1301,28 @@ Item {
 
       property real fsProg: hasFullscreen ? 1 : 0
       Behavior on fsProg { NumberAnimation { duration: Commons.Style.duration(180); easing.type: Easing.OutCubic } }
-      readonly property string drawer: root.drawerScreen === screenName ? root.activeDrawer : ""
+      // A drawer opens a frame or two after it is asked for: the glass first
+      // takes a still of the screen, without the drawer in it, to refract.
+      readonly property string wantedDrawer: root.drawerScreen === screenName ? root.activeDrawer : ""
+      property string drawer: ""
+      onWantedDrawerChanged: {
+        if (wantedDrawer !== "" && drawer === "" && !overlayWin.busy) {
+          backdropShot.captureSource = null
+          backdropShot.captureSource = modelData
+          backdropWait.restart()
+        } else {
+          backdropWait.stop()
+          drawer = wantedDrawer
+          if (drawer === "" && !overlayWin.busy) backdropShot.captureSource = null
+        }
+      }
+      function openWanted() {
+        if (!backdropWait.running) return
+        backdropWait.stop()
+        drawer = wantedDrawer
+      }
+      // Never hold a drawer back for long if no still arrives.
+      Timer { id: backdropWait; interval: 90; onTriggered: screenScope.drawer = screenScope.wantedDrawer }
       readonly property real effBarH: root.barHidden ? 0 : root.barHeight * (1 - fsProg)
 
       PanelWindow {
@@ -1314,7 +1337,7 @@ Item {
           || dashShell.visible || ctlShell.visible || monShell.visible || agShell.visible
           || trayMenuShell.visible || notifShell.visible || winShell.visible || sesShell.visible
         onBusyChanged: if (!busy) lingerTimer.restart()
-        Timer { id: lingerTimer; interval: 600 }
+        Timer { id: lingerTimer; interval: 600; onTriggered: if (!overlayWin.busy && !backdropWait.running) backdropShot.captureSource = null }
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         anchors { top: true; left: true; right: true }
@@ -1351,6 +1374,27 @@ Item {
           focus: screenScope.drawer !== ""
           Keys.onEscapePressed: root.activeDrawer = ""
 
+          // The still the glass refracts. Held only while a drawer is open.
+          readonly property Item backdrop: backdropTex
+          readonly property bool backdropReady: backdropShot.hasContent
+          ScreencopyView {
+            id: backdropShot
+            width: overlayRoot.width
+            height: overlayRoot.height
+            live: false
+            paintCursor: false
+            onHasContentChanged: if (hasContent) screenScope.openWanted()
+          }
+
+          ShaderEffectSource {
+            id: backdropTex
+            width: overlayRoot.width
+            height: overlayRoot.height
+            sourceItem: backdropShot
+            hideSource: true
+            visible: false
+          }
+
           // Crisp floating hover tooltip pill (only while no drawer is open)
           Rectangle {
             id: tipPill
@@ -1382,14 +1426,12 @@ Item {
             radius: 12
             color: "transparent"
 
-            GlassPane {
+            LiquidPane {
               anchors.fill: parent
               radius: 12
               tint: theme.glassShell
-              sheen: theme.glassSheenTop
-              rimTop: theme.glassSheen
-              rimMid: theme.glassBorder
-              rimBot: theme.glassBorderBot
+              smoke: theme.glassSmoke
+              rim: theme.glassLight
             }
 
             Behavior on opacity { NumberAnimation { duration: Commons.Style.duration(130); easing.type: Easing.OutCubic } }

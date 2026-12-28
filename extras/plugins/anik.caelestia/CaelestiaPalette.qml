@@ -87,29 +87,31 @@ QtObject {
   // Translucent smoky charcoal-ash glass surfaces
   readonly property color frame: isDark ? alpha(mix(popupBg, baseDeep, 0.20), 0.56) : alpha(mix(popupBg, Qt.rgba(1, 1, 1, 1), 0.28), 0.72)
   readonly property color surface: popupBg
-  readonly property color surfaceCard: isDark ? alpha(mix(popupBg, baseFg, 0.12), 0.48) : alpha(mix(popupBg, Qt.rgba(1, 1, 1, 1), 0.42), 0.64)
-  readonly property color surfaceHigh: isDark ? alpha(mix(popupBg, baseFg, 0.19), 0.56) : alpha(mix(popupBg, Qt.rgba(1, 1, 1, 1), 0.54), 0.74)
-  readonly property color surfaceHover: isDark ? alpha(mix(popupBg, baseFg, 0.27), 0.64) : alpha(mix(popupBg, Qt.rgba(1, 1, 1, 1), 0.66), 0.84)
-  readonly property color surfaceInset: isDark ? alpha(mix(popupBg, baseDeep, 0.35), 0.50) : alpha(mix(popupBg, Qt.rgba(0, 0, 0, 1), 0.07), 0.54)
+  readonly property color surfaceCard: isDark ? alpha(Qt.rgba(1, 1, 1, 1), 0.07) : alpha(mix(popupBg, Qt.rgba(1, 1, 1, 1), 0.42), 0.64)
+  readonly property color surfaceHigh: isDark ? alpha(Qt.rgba(1, 1, 1, 1), 0.12) : alpha(mix(popupBg, Qt.rgba(1, 1, 1, 1), 0.54), 0.74)
+  readonly property color surfaceHover: isDark ? alpha(Qt.rgba(1, 1, 1, 1), 0.18) : alpha(mix(popupBg, Qt.rgba(1, 1, 1, 1), 0.66), 0.84)
+  readonly property color surfaceInset: isDark ? alpha(Qt.rgba(0, 0, 0, 1), 0.16) : alpha(mix(popupBg, Qt.rgba(0, 0, 0, 1), 0.07), 0.54)
 
   // Smoked pewter-ash active tiles & glowing orbs (crisp white glyphs on light & dark)
-  readonly property color activeTile: isDark ? alpha(mix(barActive, popupBg, 0.46), 0.70) : alpha(mix(barActive, Qt.rgba(1, 1, 1, 1), 0.14), 0.86)
-  readonly property color activeTileHover: isDark ? alpha(mix(barActive, popupBg, 0.34), 0.78) : alpha(barActive, 0.92)
+  readonly property color activeTile: isDark ? alpha(mix(barActive, Qt.rgba(1, 1, 1, 1), 0.30), 0.34) : alpha(mix(barActive, Qt.rgba(1, 1, 1, 1), 0.14), 0.86)
+  readonly property color activeTileHover: isDark ? alpha(mix(barActive, Qt.rgba(1, 1, 1, 1), 0.30), 0.44) : alpha(barActive, 0.92)
   readonly property color activeOrb: isDark ? mix(barActive, popupBg, 0.40) : barActive
   readonly property color orbGlyph: "#ffffff"
 
   // Fresnel optical bevel rims tinted with theme cream & mineral ash
-  readonly property color rimTop: isDark ? alpha(mix(baseTextBright, Qt.rgba(1, 1, 1, 1), 0.55), 0.32) : alpha(Qt.rgba(1, 1, 1, 1), 0.84)
-  readonly property color rimMid: isDark ? alpha(baseFg, 0.18) : alpha(Qt.rgba(0, 0, 0, 1), 0.10)
-  readonly property color rimBot: isDark ? alpha(mix(baseFg, barActive, 0.22), 0.16) : alpha(Qt.rgba(0, 0, 0, 1), 0.14)
+  readonly property color rimTop: isDark ? alpha(Qt.rgba(1, 1, 1, 1), 0.40) : alpha(Qt.rgba(1, 1, 1, 1), 0.84)
+  readonly property color rimMid: isDark ? alpha(Qt.rgba(1, 1, 1, 1), 0.13) : alpha(Qt.rgba(0, 0, 0, 1), 0.10)
+  readonly property color rimBot: isDark ? alpha(Qt.rgba(1, 1, 1, 1), 0.22) : alpha(Qt.rgba(0, 0, 0, 1), 0.14)
   readonly property color activeRimTop: isDark ? alpha(mix(barActive, Qt.rgba(1, 1, 1, 1), 0.58), 0.64) : alpha(barActive, 0.65)
   readonly property color activeRimBot: isDark ? alpha(mix(barActive, baseTextBright, 0.25), 0.32) : alpha(barActive, 0.28)
   readonly property color tileRim: rimTop
 
   // Liquid-glass outer shell & top bar tokens
-  // The tint is dense enough that text still reads with pure white (or, in a
-  // light theme, pure black) behind the blur; the light and rims carry the look.
-  readonly property color glassShell: alpha(mix(popupBg, baseFg, 0.04), isDark ? 0.75 : 0.76)
+  // Clear by default. The smoke comes in only over a bright backdrop, so white
+  // text still reads there (shaders/liquid.vert measures it).
+  readonly property color glassShell: isDark ? alpha(popupBg, 0.20) : alpha(mix(popupBg, baseFg, 0.04), 0.76)
+  readonly property color glassSmoke: isDark ? alpha(mix(popupBg, baseDeep, 0.5), 0.62) : "transparent"
+  readonly property color glassLight: isDark ? "#ffffff" : alpha(Qt.rgba(1, 1, 1, 1), 0.90)
   readonly property color glassBorder: isDark ? alpha(mix(baseTextBright, barActive, 0.22), 0.32) : alpha(mix(popupBorder, Qt.rgba(0, 0, 0, 1), 0.15), 0.38)
   readonly property color glassBorderBot: isDark ? alpha(mix(baseFg, barActive, 0.28), 0.28) : alpha(mix(popupBorder, Qt.rgba(0, 0, 0, 1), 0.20), 0.34)
   readonly property color glassInnerRim: isDark ? alpha(mix(baseTextBright, Qt.rgba(1, 1, 1, 1), 0.50), 0.28) : alpha(Qt.rgba(1, 1, 1, 1), 0.76)

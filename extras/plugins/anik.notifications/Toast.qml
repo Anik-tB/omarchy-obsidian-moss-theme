@@ -16,6 +16,7 @@ import "Security.js" as Security
 import "Delivery.js" as Delivery
 import "Store.js" as Store
 import "Icons.js" as Icons
+import "../anik.caelestia" as Glass
 
 Item {
   id: card
@@ -24,6 +25,13 @@ Item {
   property var place: ({ y: 0, scale: 1, opacity: 1, z: 1, front: true, hidden: false })
   property var scene: null                   // owns the clock; without it the card stands still
   property bool expanded: false
+  // Anik: the still of the screen the glass refracts, and the deck's place on it.
+  property var backdrop: null
+  property bool backdropReady: false
+  property real lens: 0
+  property vector2d deckOrigin: Qt.vector2d(0, 0)
+  property vector2d screenSize: Qt.vector2d(1920, 1080)
+  readonly property real glassRadius: 20
   property bool sole: false                  // the only card on screen
   property bool paused: false
   property bool hovered: false
@@ -249,28 +257,47 @@ Item {
   // card is at opacity 0 and costs no drawing; `enabled` refuses the pointer.
   enabled: !place.hidden && !place.leaving
 
-  // BorderSurface keeps gradients and per-side border widths; content below is
-  // inset by those exact widths.
+  // Anik: measures only (the content is inset by its borders); the glass below
+  // is what is drawn.
   BorderSurface {
     id: plate
     width: body.width
     height: body.height
-    radius: Style.cornerRadius
-    color: Commons.Color.notifications.background
+    opacity: 0
+    color: "transparent"
     borderSpec: Border.surfaceSpec("notifications", "border", Commons.Color.notifications.border,
                                    Math.max(1, Style.space(2)))
   }
 
-  // Anik: faint sheen across the top, like light on glass.
-  Rectangle {
+  // Anik: the same liquid glass as the drawers. Toasts outlive what was behind
+  // them, so the bent edge is narrower and the tint a little denser.
+  Glass.LiquidPane {
+    readonly property color base: Commons.Color.notifications.background
+    readonly property bool dark: 0.2126 * base.r + 0.7152 * base.g + 0.0722 * base.b < 0.45
+    readonly property string over: card.scene && card.place.over ? String(card.place.over) : ""
+    readonly property real by: Math.max(0.01, card.scale)
+    readonly property real overScale: over ? card.scene.at(over, "scale") : 1
+    readonly property real overWidth: over ? card.scene.at(over, "width") * overScale / by : 0
+
     anchors.fill: plate
-    anchors { leftMargin: plate.borderLeft; rightMargin: plate.borderRight
-              topMargin: plate.borderTop; bottomMargin: plate.borderBottom }
-    radius: Math.max(0, plate.radius - plate.borderTop)
-    gradient: Gradient {
-      GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, card.hovered ? 0.075 : 0.05) }
-      GradientStop { position: 0.45; color: Qt.rgba(1, 1, 1, 0.0) }
-    }
+    radius: card.glassRadius
+    tint: Qt.rgba(base.r, base.g, base.b, dark ? (card.hovered ? 0.24 : 0.32) : 0.76)
+    smoke: dark ? Qt.rgba(base.r * 0.6, base.g * 0.6, base.b * 0.6, 0.62) : "transparent"
+    rim: "white"
+    bevel: 15
+    bend: 26
+    backdrop: card.backdrop
+    backdropReady: card.backdropReady
+    lens: card.lens
+    origin: Qt.vector2d(card.deckOrigin.x + card.x, card.deckOrigin.y + card.y)
+    screenSize: card.screenSize
+    // Clear glass would show the cards stacked behind it, so each one leaves
+    // out what the card in front covers.
+    cut: over ? Qt.vector4d((width - overWidth) / 2, (card.scene.at(over, "y") - card.y) / by,
+                            overWidth, card.scene.at(over, "height") * overScale / by)
+              : Qt.vector4d(0, 0, 0, 0)
+    cutRadius: card.glassRadius * overScale / by
+    cutAmount: over ? card.scene.at(over, "opacity") : 0
   }
 
   // The keyboard's card is tinted with the theme's hover fill, buttons and all.
@@ -279,6 +306,7 @@ Item {
     anchors { leftMargin: plate.borderLeft; rightMargin: plate.borderRight
               topMargin: plate.borderTop; bottomMargin: plate.borderBottom }
     visible: card.selected
+    radius: card.glassRadius - 2
     color: Style.hoverFillFor(Commons.Color.notifications.text, Commons.Color.accent)
   }
 
@@ -371,7 +399,7 @@ Item {
         Rectangle {
           anchors.fill: parent
           visible: thumb.lettered
-          radius: Style.cornerRadius
+          radius: 10
           // Anik: accent-tinted tile with a bell (stock: the source's first letter).
           readonly property color tint: card.critical ? Commons.Color.urgent : Commons.Color.accent
           color: Qt.rgba(tint.r, tint.g, tint.b, 0.16)
@@ -661,6 +689,9 @@ Item {
             rule: deedArea.rule
             ruleColor: deedArea.ruleColor
             leftRule: slot > 0
+            readonly property bool lastLine: line === deedArea.rows - 1
+            leftCorner: lastLine && x < 1 ? card.glassRadius - 2 : 0
+            rightCorner: lastLine && x + width > deedRow.width - 1 ? card.glassRadius - 2 : 0
             width: Math.round((slot + 1) * deedRow.width / perLine) - start
             x: card.LayoutMirroring.enabled ? deedRow.width - start - width : start
             y: line * (deedArea.rule + deedArea.segmentHeight)

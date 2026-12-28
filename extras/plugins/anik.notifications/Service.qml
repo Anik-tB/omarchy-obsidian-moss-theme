@@ -1685,6 +1685,34 @@ Item {
       readonly property bool stepAside: service.fullscreenOn(String(modelData.name))
       readonly property bool hasSomethingToShow: showingNotifications && toasts.count > 0
       visible: !stepAside || hasSomethingToShow
+
+      // Anik: the toasts' glass refracts a still of the screen, taken just
+      // before the first card shows so the cards are not in it. When what is
+      // behind them changes, the lens fades and the live blur stands alone.
+      property bool glassReady: false
+      property real lens: 1
+      onHasSomethingToShowChanged: {
+        lensFade.stop()
+        lens = 1
+        glassReady = false
+        backdropShot.captureSource = null
+        if (hasSomethingToShow) {
+          backdropShot.captureSource = modelData
+          glassWait.restart()
+        } else {
+          glassWait.stop()
+        }
+      }
+      Timer { id: glassWait; interval: 90; onTriggered: surface.glassReady = true }
+      NumberAnimation { id: lensFade; target: surface; property: "lens"; to: 0; duration: Style.duration(220) }
+      Connections {
+        target: Hyprland
+        enabled: surface.hasSomethingToShow
+        function onRawEvent(event) {
+          if (/^(workspacev2|activespecial|openwindow|closewindow|movewindowv2|fullscreen|changefloatingmode)$/.test(event.name)
+              && surface.lens > 0 && !lensFade.running) lensFade.start()
+        }
+      }
       color: "transparent"
 
       WlrLayershell.namespace: "omarchy-notifications"
@@ -1708,9 +1736,27 @@ Item {
         }
       }
 
+      ScreencopyView {
+        id: backdropShot
+        width: surface.modelData.width
+        height: surface.modelData.height
+        live: false
+        paintCursor: false
+        onHasContentChanged: if (hasContent) { glassWait.stop(); surface.glassReady = true }
+      }
+      ShaderEffectSource {
+        id: backdropTex
+        width: backdropShot.width
+        height: backdropShot.height
+        sourceItem: backdropShot
+        hideSource: true
+        visible: false
+      }
+
       Item {
         id: clipper
         visible: surface.showingNotifications
+        opacity: surface.glassReady ? 1 : 0
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.topMargin: surface.margins.top
@@ -1817,6 +1863,11 @@ Item {
               x: deck.width - width
               baseWidth: service.notificationWidth
               maxWidth: surface.maxCardWidth
+              backdrop: backdropTex
+              backdropReady: backdropShot.hasContent
+              lens: surface.lens
+              deckOrigin: Qt.vector2d(surface.modelData.width - surface.width + clipper.x + deck.x, clipper.y + deck.y)
+              screenSize: Qt.vector2d(surface.modelData.width, surface.modelData.height)
               place: service.placements[model.key]
                      || ({ y: 0, scale: 1, opacity: 0, z: 1, front: false, hidden: true })
               hovered: service.keyboardMode ? service.keyboardKey === model.key : service.hoverKey === model.key

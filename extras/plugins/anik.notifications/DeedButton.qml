@@ -17,6 +17,8 @@ Item {
   property real rule: 1
   property color ruleColor: "transparent"
   property bool leftRule: false
+  property real leftCorner: 0           // Anik: follow the card's rounded bottom
+  property real rightCorner: 0
 
   // Matched on the value: a card with two codes has two Copy buttons.
   readonly property bool taken: toast && deed.kind === "code" && toast.copiedCode === String(deed.value)
@@ -30,6 +32,8 @@ Item {
 
   Rectangle {
     anchors { fill: parent; topMargin: button.rule; leftMargin: button.leftRule ? button.rule : 0 }
+    bottomLeftRadius: button.leftCorner
+    bottomRightRadius: button.rightCorner
     color: button.hot ? Style.hoverFillFor(Commons.Color.notifications.text, Commons.Color.accent) : "transparent"
     Behavior on color { ColorAnimation { duration: Style.duration(120) } }
   }

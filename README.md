@@ -23,6 +23,8 @@ For the bar and drawers in the screenshots, on Omarchy 4.6 or newer:
 ~/.config/omarchy/themes/obsidian-moss/extras/install.sh
 ```
 
+After `omarchy theme update`, run it again to update the extras too.
+
 The script asks first and backs up everything it replaces. It keeps your dock
 pins, idle times and other plugins. To go back:
 
@@ -35,8 +37,11 @@ What you get:
 - **Bar:** fully transparent, with workspaces, window title, CPU, temperature,
   RAM, clock, battery, tray and quick controls.
 - **Glass drawers:** dashboard (calendar, media, system, weather), control
-  center, AI agent usage, displays, notifications, and session.
-- **Notifications, dock, menu, volume popup and recording bar** in the same style.
+  center, AI agent usage, displays, notifications, and session. The glass is
+  clear, bends what is behind it at the edges, and darkens itself over bright
+  windows so the text stays readable.
+- **Notifications** on the same glass.
+- **Dock, menu, volume popup and recording bar** in matching colors.
 - **Window look:** tight gaps, quick animations, and blur behind shell surfaces.
 
 ![The session drawer](screenshots/session.jpg)

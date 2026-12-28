@@ -51,7 +51,7 @@ function compute(rows, opts) {
         var height = heightOf(item.key)
         var width = widthOf(item.key)
         placements[item.key] = {
-          y: y, scale: 1, opacity: 1, z: 1000 - r, front: r === 0,
+          y: y, scale: 1, opacity: 1, z: 1000 - r, front: r === 0, over: r > 0 ? items[r - 1].key : "",
           hidden: false, height: height, width: width
         }
         if (width > maxWidth) maxWidth = width
@@ -66,6 +66,7 @@ function compute(rows, opts) {
           opacity: r === 0 ? 1 : (drawn ? (r === VISIBLE - 1 ? FADE : 0.85) : 0),
           z: 1000 - r,
           front: r === 0,
+          over: r > 0 ? items[r - 1].key : "",
           hidden: !drawn
         }
         if (drawn && frontWidth > maxWidth) maxWidth = frontWidth
